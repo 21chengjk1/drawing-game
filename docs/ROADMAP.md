@@ -11,7 +11,7 @@
 8. Clear the canvas and repeat for the configured number of words/rounds (alternating which team goes first on each new word).
 
 ## Milestones   
-- [ ] **Milestone 1: Walking Skeleton** — React `<canvas>` connected to `/gameHub` syncing strokes across two tabs.
+- [x] **Milestone 1: Walking Skeleton** — React `<canvas>` connected to `/gameHub` syncing strokes across two tabs.
 - [ ] **Milestone 2: Docker & Azure CI/CD** — Multi-stage `Dockerfile` (builds React into `wwwroot`), GitHub Actions to GHCR, and live Azure Container Apps deployment early for continuous delivery.
 - [ ] **Milestone 3: Lobbies & Teams** — `RoomManager` singleton (`ConcurrentDictionary`), 4-char room codes, team rosters, host controls (including Draw Time $X$, Guess Time $Y$, Max Turns per Word $M$, and Total Words).
 - [ ] **Milestone 4: Game Loop & Timers** — C# state machine (`WordVoting` -> `Drawing` -> `Guessing`), `PeriodicTimer`, word voting with 50/50 tie-breaker, turn-based canvas locking, and ping-pong turn rotation with max-turn cap.

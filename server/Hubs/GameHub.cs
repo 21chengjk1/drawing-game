@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.AspNetCore.SignalR;
 
 namespace server.Hubs;
@@ -13,9 +14,21 @@ public record DrawStroke(
 
 public class GameHub : Hub
 {
+    private static readonly ConcurrentDictionary<string, ConcurrentQueue<DrawStroke>> RoomStrokes = new();
+
     public async Task JoinRoom(string roomId, string username)
     {
         await Groups.AddToGroupAsync(Context.ConnectionId, roomId);
+
+        if (RoomStrokes.TryGetValue(roomId, out var strokes))
+        {
+            var history = strokes.ToArray();
+            if (history.Length > 0)
+            {
+                await Clients.Caller.SendAsync("LoadCanvasHistory", history);
+            }
+        }
+
         await Clients.Group(roomId).SendAsync("UserJoined", new { username, connectionId = Context.ConnectionId });
     }
 
@@ -27,12 +40,20 @@ public class GameHub : Hub
 
     public async Task SendDraw(string roomId, DrawStroke stroke)
     {
+        var strokes = RoomStrokes.GetOrAdd(roomId, _ => new ConcurrentQueue<DrawStroke>());
+        strokes.Enqueue(stroke);
+
         // Broadcast stroke to all other players in the room
         await Clients.OthersInGroup(roomId).SendAsync("ReceiveDraw", stroke);
     }
 
     public async Task ClearCanvas(string roomId)
     {
+        if (RoomStrokes.TryGetValue(roomId, out var strokes))
+        {
+            strokes.Clear();
+        }
+
         // Notify all players in the room to clear their canvas
         await Clients.Group(roomId).SendAsync("CanvasCleared");
     }
