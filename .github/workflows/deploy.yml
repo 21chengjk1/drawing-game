@@ -43,7 +43,7 @@ jobs:
 
   deploy-azure:
     needs: build-and-push
-    if: ${{ secrets.AZURE_CREDENTIALS != '' }}
+    if: vars.AZURE_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Log in to Azure
