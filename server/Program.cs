@@ -36,4 +36,7 @@ app.MapHub<GameHub>("/gameHub");
 // Health check endpoint
 app.MapGet("/api/health", () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow }));
 
+// Fallback to index.html for SPA routes in production
+app.MapFallbackToFile("index.html");
+
 app.Run();
